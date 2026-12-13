@@ -1,2 +1,99 @@
-# qsm-regional-features
-Alzheimer’s disease imaging: quantitative susceptibility mapping, paramagnetic and diamagnetic source separation, and regional MRI features.
+# QSM reconstruction, susceptibility source separation and regional features
+
+This research workflow measures bulk susceptibility and its paramagnetic and diamagnetic components on a shared atlas grid. Two independent processing routes provide the maps. QSMbox performs multiscale dipole inversion (MSDI) on a multi-echo gradient-echo (GRE) acquisition. The χ-sepnet-R2* route takes a background-field-corrected frequency map and an R2* map and uses its own QSMnetME and R2PRIMEnet channels. Atlas measurements retain both conventional and component-derived susceptibility values.
+
+In my Alzheimer’s disease imaging research, I use regional susceptibility measurements to study their relationship with cognitive change. [Research project and methods guide](https://fardinsamadikh.github.io/assets/research-code/qsm-regional-features/)
+
+## Run the synthetic example
+
+```sh
+python -m pip install -r requirements.txt
+python demo.py synthetic_qsm
+python -m unittest -v
+```
+
+Open `synthetic_qsm/features/regional.csv` and `synthetic_qsm/features/qc.json`. Each artificial region contains 800 voxels, of which 700 have common support. Region A has paramagnetic susceptibility of 0.080 ppm and diamagnetic magnitude of 0.020 ppm, giving a net of +0.060 ppm. Region B has values of 0.025 and 0.050 ppm, giving −0.025 ppm. The artificial conventional QSM map has a separate −0.010 ppm offset to illustrate the effect of its reference. An intentionally absent label generates an empty regional value. This example exercises the analysis and QC on known arrays. External reconstruction and neural-network inference require separate software.
+
+## Conventional QSM from GRE magnitude and phase
+
+Use coil-combined 4D magnitude and wrapped phase in native orientation with echo as the last axis. The adapter expects signed Siemens phase units on the ±4096 scale, matching geometry, echo times in seconds, and 3 T acquisition. The preset handles phase scaling. Supply the main-field direction in the voxel axes, determined from acquisition orientation. Check phase sign and readout polarity against scanner metadata before using a new protocol.
+
+A minimal acquisition manifest is:
+
+```json
+{
+  "magnitude": "gre_magnitude.nii.gz",
+  "phase": "gre_phase_signed.nii.gz",
+  "echo_times_s": [0.005, 0.010, 0.015, 0.020],
+  "field_strength_T": 3,
+  "b0_dir_voxel": [0, 0, 1],
+  "phase_encoding": "Siemens signed 4096",
+  "readout": "bipolar",
+  "echo_polarity": [1, -1, 1, -1]
+}
+```
+
+Install QSMbox and the MATLAB/toolbox dependencies used by the selected preset. Configure a copy of the `ptbs_cme_002_def_msdi2.m` preset for the actual readout and masking method. The historical preset uses offset correction, 4D phase unwrapping, echo fitting, LBV and variable-radius SMV background removal, followed by MSDI. Some acquisitions need protocol-specific echo selection and polarity handling. The stock bipolar example accepts alternating polarities with at least two echoes per polarity.
+
+```sh
+python external.py qsmbox acquisition.json native_msdi \
+  --qsmbox "$QSMBOX_ROOT" --preset "$QSMBOX_PRESET"
+```
+
+To inspect the GRE stacks and QSMbox parameter files before running MATLAB, supply `--prepare-only` and a new output directory. A completed solve also saves `qsm_msdi_ppm.nii`, the preset hash, and the source hashes. The conventional susceptibility reference depends on the selected reconstruction and any subsequent referencing step. Specify that reference in the regional manifest. [QSMbox source and installation](https://gitlab.com/acostaj/QSMbox)
+
+## Paramagnetic and diamagnetic separation
+
+For the GRE-only branch, prepare three native-grid volumes: a local field **in ppm**, an R2* map **in s⁻¹**, and a binary support mask for that local field. The original preprocessing used magnitude-based brain extraction, ROMEO phase unwrapping with readout-specific offset correction, V-SHARP background-field removal, and ARLO R2* estimation. This adapter starts at those prepared inputs. Use the actual center frequency in Hz and the acquisition's B0 direction in voxel axes. The example frequency and direction below illustrate the argument format.
+
+Install the QSM-CI χ-sepnet route and its Python environment, including SciPy, ONNX and ONNX Runtime. Obtain authorized SNU-LIST model files and the corresponding normalization MAT file. Set `CHISEP_ROUTE` to QSM-CI's `chisep_route.py` and `CHISEP_MODELS` to that model directory.
+
+```sh
+python external.py separate --localfield localfield_ppm.nii.gz --r2star r2star_per_s.nii.gz \
+  --mask vsharp_support.nii.gz --center-hz 127700000 --b0-dir-voxel 0 0 1 \
+  --route "$CHISEP_ROUTE" --models "$CHISEP_MODELS" --output native_separation
+```
+
+The adapter passes `Dr = 114 Hz/ppm` and uses R2PRIMEnet to estimate R2′. It converts the input field to Hz, reorders the voxel array into RAS orientation, passes its B0 direction and spacing to the external route, and restores the outputs to the input orientation. It writes positive-source susceptibility, diamagnetic **magnitude**, their difference, and QSMnetME in ppm. A negative regional net is physically consistent with diamagnetic magnitude exceeding the paramagnetic value. Field referencing, support and model assumptions affect comparisons with MSDI. These measurements characterize magnetic susceptibility and do not directly identify tissue composition. [χ-sepnet method](https://doi.org/10.1002/hbm.70136) · [QSM-CI route](https://github.com/QSMxT/QSM-CI/tree/main/algorithms/chisepnet)
+
+### Research implementation and software versions
+
+The source-separation method used here is the 3 T GRE-only **χ-sepnet-R2*** route associated with SNU-LIST χ-separation toolbox v1.1.3. QSMnetME supplies a QSM input channel, R2PRIMEnet supplies an estimated R2′ channel and χ-sepnet estimates the two source components. A separate project benchmark used DECOMPOSE-QSM v0.6.6. Its fitting algorithm and outputs are separate from this workflow.
+
+The QSMbox checkout examined for the reconstruction interface was at commit `06211dfb20eb0d434a6c0deff58e3c878528a66e`. The χ-sepnet adapter targets QSM-CI’s `chisep_route.py` with the SHA-256 checksum `ee244927ac0f7e723d1fc1cbd85543f220316c8ac7a27c8d0a3439642450dbcc`. The matched external model filenames are `240904_QSMnet.onnx`, `240531_R2PRIMEnet.onnx`, `240904_xsepnet.onnx` and `xsepnet_train_patch_norm_factor_inplane_largedegree_romeo_arlo.mat`. Each local separation run records the hashes of the files it used. [Authors' χ-sepnet repository](https://github.com/SNU-LIST/chi_sepnet) · [QSM-CI route](https://github.com/QSMxT/QSM-CI/tree/main/algorithms/chisepnet)
+
+The synthetic regional example, atlas definitions and geometry, sign and coverage checks run with the base Python requirements. QSMbox input staging also uses Python and reads the configuration of your installed preset. Native MSDI inversion and χ-sepnet prediction require their respective external solvers. The test suite checks their input conventions and uses a test double to exercise axis and unit conversions around the network.
+
+## Regional features and quality checks
+
+
+Register the susceptibility maps and both support masks to a common anatomical reference before extraction. In the research workflow the brain-extracted GRE magnitude supplied the moving image for rigid registration to T1. Apply the corresponding transform to its continuous maps with linear interpolation and to its categorical masks with nearest-neighbor interpolation. QSMbox may reslice internally, so establish the actual geometry and transform for each branch. Inspect atlas overlays and tissue boundaries on T1. A matching affine alone cannot verify anatomical correspondence.
+
+```sh
+python regional.py synthetic_qsm/bundle.json another_result
+python atlas_regions.py "$FREESURFER_HOME/FreeSurferColorLUT.txt" > cortical_regions.json
+```
+
+The demo writes a complete example `bundle.json`. Substitute your NIfTI files, susceptibility reference and region definitions. Set its `regions` object to the contents of `cortical_regions.json` to obtain the selected cortical composite, four bilateral regional groups, and 40 constituent hemispheric parcels. These definitions require the corresponding FreeSurfer aparc+aseg label convention. Other atlases can use their own integer-label lists.
+
+The denominator is the full atlas region. The numerator uses the intersection of the brain mask, MSDI support and separation support. Actual zero-valued susceptibilities inside support remain in the measurements. For each region and map the CSV gives voxel counts, coverage, volume in mm³, mean, median and population SD in ppm. A missing component label suppresses the composite measurement. Optional supplied net maps must agree with paramagnetic susceptibility minus diamagnetic magnitude. The technical coverage flag requires 90% coverage and at least 100 voxels. It is a project-specific review aid. The manifest and image hashes in `qc.json` allow a reader to identify the exact inputs to a run.
+
+## Separate DECOMPOSE-QSM v0.6.6 experiment
+
+The optional MATLAB adapter calls the externally installed `decompose_qsm_arr_v06` function. This model fits genuine **echo-specific magnitude and susceptibility** together. The conventional combined MSDI map cannot supply the required susceptibility series. In the native research branch, individual echo QSM maps were reconstructed from phase with an echo-specific conversion and referenced to their mean within a common brain/phase mask. [Original DECOMPOSE-QSM study](https://pmc.ncbi.nlm.nih.gov/articles/PMC8720043/)
+
+**Toolbox sample benchmark.** From this directory, set `DECOMPOSE_ROOT` to a local v0.6.6 installation including its own `sample_data/test_mag.nii`, `sample_data/test_QSM.nii` and `sample_data/acq_param.mat`. The adapter selects 256 valid voxels, reshapes the sample to 16 × 16 × echoes, and repeats the fit with voxel group sizes 1, 5 and 30. It uses the sample's supplied TE and B0, automatic QSM scaling, 10 iterations and `a_eval = 323.5`. The historical benchmark used four workers. The example runs in serial; its elapsed times are local timings. `completed.mat` reports the PCS and DCS root-mean-square differences from group size 1.
+
+```sh
+matlab -batch "decompose_qsm_v066(getenv('DECOMPOSE_ROOT'),'sample_benchmark','sample')"
+```
+
+**Native-grid fit.** Prepare matched 4D magnitude and whole-brain-referenced QSM NIfTIs, ordered identically along their final echo axis, a nonempty binary native support mask, and a JSON file with `echo_times_s`, `field_strength_T`, `qsm_unit` set to `ppm`, and a textual `qsm_reference`. `decompose_inputs.py` verifies shape, affine, units, echo count, support and repeated volumes. It creates `inputs.mat` with the two 4D arrays, binary support, TE vector in seconds, field strength in tesla, and original NIfTI affine.
+
+```sh
+python decompose_inputs.py magnitude_4d.nii.gz echo_qsm_4d.nii.gz support.nii.gz echoes.json prepared_fit
+matlab -batch "decompose_qsm_v066('','','check','prepared_fit/inputs.mat')"
+matlab -batch "decompose_qsm_v066(getenv('DECOMPOSE_ROOT'),'native_fit','native','prepared_fit/inputs.mat')"
+```
+
+The native fit uses `paraVoxel = 1`, `flag_scale = 0`, `maxIter = 50` and `a_eval = 323.5`. It returns the toolbox's PCS, DCS and composite arrays under their original names in `native_group_1_native.mat`, with the affine, mask, TE and B0. The toolbox also receives a file prefix beneath the results directory. Use the MAT artifact when retaining native geometry. DCS is preserved exactly as returned inside support. Its signed-versus-magnitude convention must be verified for the toolbox build and the acquisition before interpreting it alongside χ-sepnet’s positive diamagnetic magnitudes. The two workflows have independent output directories. The finite-output checks and benchmark differences assess execution and sensitivity to grouping; assessing quantitative accuracy requires an independent reference.
