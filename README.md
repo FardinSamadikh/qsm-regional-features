@@ -8,9 +8,15 @@ In my Alzheimer’s disease imaging research, I use regional susceptibility meas
 
 [![Measured magnitude and wrapped phase at the first and fifth echoes of a public 3 T Siemens GRE brain scan. Open the acquisition and FANSI reconstruction guide.](walkthrough/scanner/echoes.png)](walkthrough/scanner/README.md)
 
-The same public acquisition appears in the measured-echo panels, the published FANSI reconstruction and an independent χ-sepnet run with geometric sampling windows on the central slice. The synthetic tutorial follows known sources through each mathematical step and quantifies reconstruction error. [Acquired echoes and FANSI reconstruction](walkthrough/scanner/README.md) · [χ-sepnet on the acquired scan](walkthrough/scanner-network/README.md) · [Measured windows](walkthrough/scanner-network/README.md#measure-two-native-slice-windows) · [Context-sensitivity QC maps](walkthrough/scanner-network/README.md#check-sensitivity-to-through-plane-context) · [Five-stage synthetic walkthrough](walkthrough/README.md) · [χ-sepnet on the phantom](walkthrough/network/README.md)
+Follow the same acquired brain scan from measured echoes to FANSI reconstruction, χ-sepnet source maps and anatomical masks on the magnitude MRI. The synthetic tutorial follows known sources through the same measurement steps and quantifies reconstruction error. [Acquired echoes and FANSI reconstruction](walkthrough/scanner/README.md) · [χ-sepnet on the acquired scan](walkthrough/scanner-network/README.md) · [Anatomical regions on the acquired MRI](walkthrough/scanner-network/regions/README.md) · [Five-stage synthetic walkthrough](walkthrough/README.md) · [χ-sepnet on the phantom](walkthrough/network/README.md)
 
 Acquired images adapted from the v0.2.1 consensus example dataset by Kwok-Shing Chan, José P. Marques, Pascal Spincemaille and Yi Wang. [Dataset](https://doi.org/10.5281/zenodo.7795492) · [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/)
+
+## Regional masks on the acquired brain MRI
+
+[![Six views of the measured first GRE echo with the selected frontal, cingulate, parietal and temporal cortical parcels in four colors.](walkthrough/scanner-network/regions/cortical/cortical-groups.png)](walkthrough/scanner-network/regions/cortical/README.md)
+
+The overlay shows the 40 parcels selected by this repository’s cortical feature extractor, 20 in each hemisphere. Of 416,473 labeled voxels on the full scan, 286,541 (68.8%) had usable susceptibility predictions. A separate guide shows both thalami, caudate nuclei, putamina and pallida on this MRI and on the source maps. [Cortical mask, coverage and downloadable labels](walkthrough/scanner-network/regions/cortical/README.md) · [Deep-gray masks and susceptibility measurements](walkthrough/scanner-network/regions/README.md)
 
 ## When opposing susceptibility sources cancel
 

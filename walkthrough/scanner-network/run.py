@@ -1,4 +1,4 @@
-"""Repeat χ-sepnet inference on two nested slabs of the public Siemens consensus scan."""
+"""Run χ-sepnet on one 64-slice slab from the public Siemens consensus scan."""
 import argparse
 import hashlib
 from importlib.metadata import version
@@ -19,7 +19,7 @@ from render_scanner import locate
 
 # Input field-of-view indexed in the original RAS+ acquisition, zero-based, upper bounds excluded.
 INPLANE = (slice(0,176), slice(24,216))
-SLABS = {"wide": slice(36,100), "narrow": slice(44,92)}
+SLAB_Z = slice(36, 100)
 DISPLAY_Z = 68
 
 
@@ -107,32 +107,29 @@ def predict(paths, args):
               "eligible_slice_voxels": int(maps["valid"][:,:,DISPLAY_Z].sum()),
               "software": {"python": platform.python_version(),
                            **{name: version(name) for name in ("numpy","nibabel","scipy","onnx","onnxruntime","matplotlib")}},
-              "field_sign_check": polarity_qc(maps, cf), "slabs": {}}
+              "field_sign_check": polarity_qc(maps, cf)}
     args.work.mkdir(parents=True, exist_ok=True)
-    for name,zrange in SLABS.items():
-        bounds = INPLANE + (zrange,)
-        inputs = args.work / name
-        inputs.mkdir(exist_ok=True)
-        affine = ref.slicer[bounds].affine
-        mask = maps["valid"][bounds]
-        local = np.where(mask, maps["local"][bounds] / (cf*1e-6), 0).astype(np.float32)
-        relax = np.where(mask, maps["r2star"][bounds], 0).astype(np.float32)
-        save_native(local, affine, inputs/"localfield_ppm.nii.gz")
-        save_native(relax, affine, inputs/"R2star.nii.gz")
-        save_native(mask.astype(np.uint8), affine, inputs/"mask.nii.gz")
-        output = inputs / "prediction"
-        # The adapter records hashes and refuses to replace an existing prediction directory.
-        subprocess.run([sys.executable, str(ROOT/"external.py"), "separate",
-                        "--localfield", str(inputs/"localfield_ppm.nii.gz"),
-                        "--r2star", str(inputs/"R2star.nii.gz"), "--mask", str(inputs/"mask.nii.gz"),
-                        "--center-hz", str(cf), "--b0-dir-voxel", "0","0","1",
-                        "--route", str(args.route), "--models",str(args.models),
-                        "--threads", str(args.threads), "--output", str(output)], check=True)
-        receipt = json.loads((output/"separation.json").read_text())
-        report["slabs"][name] = {"native_bounds_half_open": [[s.start,s.stop] for s in bounds],
-                                 "inference_mask_voxels": int(mask.sum()),
-                                 "route_sha256": receipt["route_sha256"],"model_hashes":receipt["model_hashes"],
-                                 "staged_input_hashes":receipt["input_hashes"]}
+    bounds = INPLANE + (SLAB_Z,)
+    affine = ref.slicer[bounds].affine
+    mask = maps["valid"][bounds]
+    local = np.where(mask, maps["local"][bounds] / (cf*1e-6), 0).astype(np.float32)
+    relax = np.where(mask, maps["r2star"][bounds], 0).astype(np.float32)
+    save_native(local, affine, args.work/"localfield_ppm.nii.gz")
+    save_native(relax, affine, args.work/"R2star.nii.gz")
+    save_native(mask.astype(np.uint8), affine, args.work/"mask.nii.gz")
+    output = args.work / "prediction"
+    # The adapter records hashes and refuses to replace an existing prediction directory.
+    subprocess.run([sys.executable, str(ROOT/"external.py"), "separate",
+                    "--localfield", str(args.work/"localfield_ppm.nii.gz"),
+                    "--r2star", str(args.work/"R2star.nii.gz"), "--mask", str(args.work/"mask.nii.gz"),
+                    "--center-hz", str(cf), "--b0-dir-voxel", "0","0","1",
+                    "--route", str(args.route), "--models",str(args.models),
+                    "--threads", str(args.threads), "--output", str(output)], check=True)
+    receipt = json.loads((output/"separation.json").read_text())
+    report["inference"] = {"native_bounds_half_open": [[s.start,s.stop] for s in bounds],
+                             "inference_mask_voxels": int(mask.sum()),
+                             "route_sha256": receipt["route_sha256"],"model_hashes":receipt["model_hashes"],
+                             "staged_input_hashes":receipt["input_hashes"]}
     (args.work/"run.json").write_text(json.dumps(report, indent=2)+"\n")
 
 

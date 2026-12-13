@@ -1,0 +1,43 @@
+{
+  "sha256": {
+    "source_magnitude": "e13aed7e6c0c53faa74d9103bd36e22c0c75053336c47032dfe5a8939fd60e7d",
+    "brain_mask": "399c93ab1fe80d450ece242088f50ed611d973b125dccb42519cb62609d658a1",
+    "parcellation_input": "7bdfe05c5062a726d202eeca58ddde1cfb4b2377440c15c031fe5396759f73e6",
+    "network_mask": "0e9bc314d8816b3236fd8b27db1ab9ad6d82aeb4ce5828991921538bde163763",
+    "freesurfer_lut": "d65dd6e4550106d9eb3bc116ef95dd9e2248e0299dad5fd8668209394bd68750",
+    "para": "4379b3dd725b9651e65611a796c97e1dde3a71604d3b381ee1627c1ed8fa0146",
+    "dia_magnitude": "ae566a1d0ff2b0894fddebf1f71edabbe310df43d78d712657272daf5b1c3e0e",
+    "net": "23ee8ac7137dfb253c0af60e01ee31a33ab8105fc1348a8d3830f13fd89d39ac"
+  },
+  "native_shape": [
+    176,
+    256,
+    144
+  ],
+  "native_orientation": "RAS",
+  "voxel_volume_mm3": 1.0,
+  "slab_native_bounds_half_open": [
+    [
+      0,
+      176
+    ],
+    [
+      24,
+      216
+    ],
+    [
+      36,
+      100
+    ]
+  ],
+  "synthseg_estimated_qc": {
+    "general white matter": 0.8356,
+    "general grey matter": 0.7042,
+    "general csf": 0.8579,
+    "cerebellum": 0.8461,
+    "brainstem": 0.8642,
+    "thalamus": 0.845,
+    "putamen+pallidum": 0.8365,
+    "hippocampus+amygdala": 0.813
+  }
+}

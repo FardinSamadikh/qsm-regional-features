@@ -2,7 +2,7 @@
 
 A region can contain sizeable opposing susceptibility sources and still look nearly neutral on a conventional QSM map. This experiment follows three labeled inserts through a synthetic 3 T gradient-echo acquisition, estimates their fields and susceptibility, then measures the same voxels across maps. Every figure uses numerical outputs from the included code. The registered phantom occupies a 96 × 96 × 80 grid with 1 mm isotropic voxels and a signal-producing bath around it.
 
-The companion examples show the same steps on acquired GRE data and run the trained source-separation model. [Acquired 3 T GRE magnitude, phase and FANSI reconstruction](scanner/README.md) · [Acquired χ-sepnet maps and sampling windows](scanner-network/README.md) · [χ-sepnet inference on the synthetic phantom](network/README.md)
+The companion examples show the same steps on acquired GRE data and run the trained source-separation model. [Acquired 3 T GRE magnitude, phase and FANSI reconstruction](scanner/README.md) · [Acquired χ-sepnet source maps](scanner-network/README.md) · [Anatomical masks and regional measurements on the acquired MRI](scanner-network/regions/README.md) · [χ-sepnet inference on the synthetic phantom](network/README.md)
 
 ## 1. Read magnitude and phase at each echo
 

@@ -40,64 +40,33 @@
     "pearson_r": 0.9430594402406954,
     "erosion_iterations": 4
   },
-  "slabs": {
-    "wide": {
-      "native_bounds_half_open": [
-        [
-          0,
-          176
-        ],
-        [
-          24,
-          216
-        ],
-        [
-          36,
-          100
-        ]
+  "inference": {
+    "native_bounds_half_open": [
+      [
+        0,
+        176
       ],
-      "inference_mask_voxels": 1001902,
-      "route_sha256": "ee244927ac0f7e723d1fc1cbd85543f220316c8ac7a27c8d0a3439642450dbcc",
-      "model_hashes": {
-        "240904_QSMnet.onnx": "de2f2c23d0374e92500ac9916b16de9e519ddc3971450a214af38cde7079b9ec",
-        "240531_R2PRIMEnet.onnx": "0c5b48254adbbe77e00f8862dbb32373e5b951c19d1392f01f451b66ffa143de",
-        "240904_xsepnet.onnx": "4f2343649cf36b4c9b371fc732da600720060bf2e76ed845578f16fe3411b3f2",
-        "xsepnet_train_patch_norm_factor_inplane_largedegree_romeo_arlo.mat": "0a4ea04bbc55008ff89e2b5c9f9bab4f087d6e413bc2dd89d45bfc7616818ad9"
-      },
-      "staged_input_hashes": {
-        "localfield": "6fcea22ddef6f8326c85aef768c53baec012d59db842017ac6c05d8ceeb8bb9f",
-        "r2star": "9a6222933bdf8eb2e41f22be235b8f51f139c45b2533a0fd82ebe5556ef96b46",
-        "mask": "0e9bc314d8816b3236fd8b27db1ab9ad6d82aeb4ce5828991921538bde163763"
-      }
+      [
+        24,
+        216
+      ],
+      [
+        36,
+        100
+      ]
+    ],
+    "inference_mask_voxels": 1001902,
+    "route_sha256": "ee244927ac0f7e723d1fc1cbd85543f220316c8ac7a27c8d0a3439642450dbcc",
+    "model_hashes": {
+      "240904_QSMnet.onnx": "de2f2c23d0374e92500ac9916b16de9e519ddc3971450a214af38cde7079b9ec",
+      "240531_R2PRIMEnet.onnx": "0c5b48254adbbe77e00f8862dbb32373e5b951c19d1392f01f451b66ffa143de",
+      "240904_xsepnet.onnx": "4f2343649cf36b4c9b371fc732da600720060bf2e76ed845578f16fe3411b3f2",
+      "xsepnet_train_patch_norm_factor_inplane_largedegree_romeo_arlo.mat": "0a4ea04bbc55008ff89e2b5c9f9bab4f087d6e413bc2dd89d45bfc7616818ad9"
     },
-    "narrow": {
-      "native_bounds_half_open": [
-        [
-          0,
-          176
-        ],
-        [
-          24,
-          216
-        ],
-        [
-          44,
-          92
-        ]
-      ],
-      "inference_mask_voxels": 774877,
-      "route_sha256": "ee244927ac0f7e723d1fc1cbd85543f220316c8ac7a27c8d0a3439642450dbcc",
-      "model_hashes": {
-        "240904_QSMnet.onnx": "de2f2c23d0374e92500ac9916b16de9e519ddc3971450a214af38cde7079b9ec",
-        "240531_R2PRIMEnet.onnx": "0c5b48254adbbe77e00f8862dbb32373e5b951c19d1392f01f451b66ffa143de",
-        "240904_xsepnet.onnx": "4f2343649cf36b4c9b371fc732da600720060bf2e76ed845578f16fe3411b3f2",
-        "xsepnet_train_patch_norm_factor_inplane_largedegree_romeo_arlo.mat": "0a4ea04bbc55008ff89e2b5c9f9bab4f087d6e413bc2dd89d45bfc7616818ad9"
-      },
-      "staged_input_hashes": {
-        "localfield": "44f9e4ee0401156df0efbc3007c2281e77f1b35b7a7f5b19b26f2bc8bb70430f",
-        "r2star": "52660661dcf3a6c63c163f2efa1d507cad9d153ca4d8cbd9241718c599154ec4",
-        "mask": "a0f8596683871e5e554e0b2e8705079caa717bef563638d7517c6422893325dd"
-      }
+    "staged_input_hashes": {
+      "localfield": "6fcea22ddef6f8326c85aef768c53baec012d59db842017ac6c05d8ceeb8bb9f",
+      "r2star": "9a6222933bdf8eb2e41f22be235b8f51f139c45b2533a0fd82ebe5556ef96b46",
+      "mask": "0e9bc314d8816b3236fd8b27db1ab9ad6d82aeb4ce5828991921538bde163763"
     }
   }
 }
