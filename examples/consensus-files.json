@@ -1,0 +1,66 @@
+{
+  "header": {
+    "name": "sepia_header.mat",
+    "start": 4947201317,
+    "bytes": 447,
+    "method": 8,
+    "uncompressed": 625,
+    "sha256": "979bb7dd3e6fb4ba805c72f4552a62d7b08832f7bc39af1ea1e6839b436fa3d7"
+  },
+  "magnitude": {
+    "name": "sub-001_ses-SIEMENS_acq-Monopolar_part-mag_GRE.nii.gz",
+    "start": 4947201932,
+    "bytes": 41812534,
+    "method": 8,
+    "uncompressed": 41968813,
+    "sha256": "e13aed7e6c0c53faa74d9103bd36e22c0c75053336c47032dfe5a8939fd60e7d"
+  },
+  "phase": {
+    "name": "sub-001_ses-SIEMENS_acq-Monopolar_part-phase_rad.nii.gz",
+    "start": 4698889385,
+    "bytes": 74436376,
+    "method": 8,
+    "uncompressed": 74519645,
+    "sha256": "e12f890fedd2bd281c332104fdcc6968545f72f1cd1f934b94bdd33045df0dbd"
+  },
+  "total": {
+    "name": "sub-001_ses-SIEMENS_acq-Monopolar_fieldmap.nii.gz",
+    "start": 4676501279,
+    "bytes": 8045064,
+    "method": 8,
+    "uncompressed": 8049626,
+    "sha256": "beb8e03cbb71e47ff195885a7f69415583d2b097524b90311a9f86b9e50a87b9"
+  },
+  "local": {
+    "name": "sub-001_ses-SIEMENS_acq-Monopolar_localfield.nii.gz",
+    "start": 4684546524,
+    "bytes": 6048425,
+    "method": 8,
+    "uncompressed": 6078671,
+    "sha256": "58674230bbab346105e26738c3b9ca4695a25b8a7457cfe3f54557c3c7e56c83"
+  },
+  "qsm": {
+    "name": "sub-001_ses-SIEMENS_acq-Monopolar_Chimap.nii.gz",
+    "start": 4670246123,
+    "bytes": 6254977,
+    "method": 0,
+    "uncompressed": 6254977,
+    "sha256": "cba36d752318bdb649caa04704ee26948d709a893c245e2be9a13893b6d9013a"
+  },
+  "brain": {
+    "name": "sub-001_ses-SIEMENS_acq-Monopolar_mask_brain.nii.gz",
+    "start": 4690595130,
+    "bytes": 60791,
+    "method": 8,
+    "uncompressed": 113145,
+    "sha256": "399c93ab1fe80d450ece242088f50ed611d973b125dccb42519cb62609d658a1"
+  },
+  "support": {
+    "name": "sub-001_ses-SIEMENS_acq-Monopolar_mask_QSM.nii.gz",
+    "start": 4690717077,
+    "bytes": 55296,
+    "method": 8,
+    "uncompressed": 108018,
+    "sha256": "c84866bc6e3095661015c3e566203ea07a43f58313ab05c390e0436357fdfa4b"
+  }
+}

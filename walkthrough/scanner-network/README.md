@@ -25,16 +25,13 @@ The deep-gray guide shows how the thalamus, caudate, putamen and pallidum align 
 
 ## Reproduce the inference and figures
 
-Start at the repository root with the v0.2.1 **Data_Result_Code** archive or the same extracted files used in the scanner supplement. The run script locates the same eight members through that supplement's reader. It uses the header, five-echo magnitude, local field, published FANSI map and two masks for this analysis. Obtain the authors' matching model files and set `CHISEP_MODELS` to their directory. Set `CHISEP_ROUTE` to the pinned QSM-CI `chisep_route.py`. The model and its normalization file are external dependencies. The example uses CPU ONNX Runtime and two inference threads. [Archive download and file paths](../scanner/README.md#reproduce-these-displays) · [Recorded model SHA-256 hashes](provenance.json)
+From the repository root, run `python3 run_example.py`. This recomputes the R₂* fit, field check, automatic parcellation, figures and regional tables from the public data using the four source volumes stored with this repository. To execute the χ-sepnet networks again, obtain the authors’ corresponding ONNX files and normalization file, then run the command below.
 
 ```sh
-python -m pip install -r walkthrough/requirements.txt onnx onnxruntime
-python walkthrough/scanner-network/run.py QSM_Consensus_Paper_Example_Data_Result_Code_v0.2.1.zip \
-  run/acquired-network --route "$CHISEP_ROUTE" --models "$CHISEP_MODELS" --threads 2
-python walkthrough/scanner-network/render.py run/acquired-network run/acquired-figures
+python3 run_example.py --models /path/to/chi-sepnet-models
 ```
 
-The inference script writes the prepared inputs and the prediction directory to the selected working directory. The renderer writes the acquired source-map PNG, the slice statistics CSV and the provenance JSON. The regional guide documents the anatomical masks and their measurements. [Input preparation and inference](run.py) · [Slice measurement and plotting](render.py)
+The launcher verifies the model files, obtains the pinned inference route and runs it locally on CPU. `run/example/network/run.json` records which route ran and the verified hashes. The preparation, prediction volumes, slice figures and measurements are under `run/example/`. [Full workflow](../../README.md#run-the-acquired-scan-in-one-command) · [Recorded model hashes](provenance.json) · [Upstream model access](https://github.com/SNU-LIST/chi-separation)
 
 ## Data attribution
 

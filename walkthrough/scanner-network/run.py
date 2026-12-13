@@ -4,6 +4,7 @@ import hashlib
 from importlib.metadata import version
 import json
 import platform
+import shutil
 import subprocess
 import sys
 from pathlib import Path
@@ -93,7 +94,7 @@ def save_native(data, affine, target):
     nib.save(im, target)
 
 
-def predict(paths, args):
+def predict(paths, args, precomputed=None):
     ref, maps, cf, te = read_inputs(paths)
     crop = INPLANE + (slice(None),)
     if maps["valid"].sum() != maps["valid"][crop].sum():
@@ -106,7 +107,7 @@ def predict(paths, args):
               "published_slice_mask_voxels": int(maps["support"][:,:,DISPLAY_Z].sum()),
               "eligible_slice_voxels": int(maps["valid"][:,:,DISPLAY_Z].sum()),
               "software": {"python": platform.python_version(),
-                           **{name: version(name) for name in ("numpy","nibabel","scipy","onnx","onnxruntime","matplotlib")}},
+                           **{name: version(name) for name in ("numpy","nibabel","scipy","matplotlib")}},
               "field_sign_check": polarity_qc(maps, cf)}
     args.work.mkdir(parents=True, exist_ok=True)
     bounds = INPLANE + (SLAB_Z,)
@@ -118,14 +119,32 @@ def predict(paths, args):
     save_native(relax, affine, args.work/"R2star.nii.gz")
     save_native(mask.astype(np.uint8), affine, args.work/"mask.nii.gz")
     output = args.work / "prediction"
-    # The adapter records hashes and refuses to replace an existing prediction directory.
-    subprocess.run([sys.executable, str(ROOT/"external.py"), "separate",
-                    "--localfield", str(args.work/"localfield_ppm.nii.gz"),
-                    "--r2star", str(args.work/"R2star.nii.gz"), "--mask", str(args.work/"mask.nii.gz"),
-                    "--center-hz", str(cf), "--b0-dir-voxel", "0","0","1",
-                    "--route", str(args.route), "--models",str(args.models),
-                    "--threads", str(args.threads), "--output", str(output)], check=True)
+    if precomputed is None:
+        subprocess.run([sys.executable, str(ROOT/"external.py"), "separate",
+                        "--localfield", str(args.work/"localfield_ppm.nii.gz"),
+                        "--r2star", str(args.work/"R2star.nii.gz"), "--mask", str(args.work/"mask.nii.gz"),
+                        "--center-hz", str(cf), "--b0-dir-voxel", "0","0","1",
+                        "--route", str(args.route), "--models",str(args.models),
+                        "--threads", str(args.threads), "--output", str(output)], check=True)
+        report["software"].update({name: version(name) for name in ("onnx", "onnxruntime")})
+        report["source_map_origin"] = "New inference on the prepared field and R2star."
+    else:
+        expected = json.loads((precomputed / "sha256.json").read_text())
+        # Compression metadata can vary between platforms. Compare the inference support by voxel.
+        support_digest = hashlib.sha256(mask.astype(np.uint8).tobytes(order="C")).hexdigest()
+        if expected["support_uint8_c_order"] != support_digest:
+            raise ValueError("The recomputed valid support differs from the mask used to produce the supplied maps")
+        output.mkdir()
+        for name in ("qsmnetme.nii.gz", "para.nii.gz", "dia_magnitude.nii.gz", "net.nii.gz", "separation.json"):
+            if sha256(precomputed / name) != expected[name]:
+                raise ValueError(f"Invalid bundled source-estimate asset: {name}")
+            shutil.copyfile(precomputed / name, output / name)
+        report["source_map_origin"] = "Verified output of the documented earlier inference on this same acquisition."
+    report["current_prepared_input_hashes"] = {k: sha256(args.work / name) for k, name in
+                                               (("mask", "mask.nii.gz"), ("localfield", "localfield_ppm.nii.gz"),
+                                                ("r2star", "R2star.nii.gz"))}
     receipt = json.loads((output/"separation.json").read_text())
+    report["prepared_file_hashes_match_inference"] = report["current_prepared_input_hashes"] == receipt["input_hashes"]
     report["inference"] = {"native_bounds_half_open": [[s.start,s.stop] for s in bounds],
                              "inference_mask_voxels": int(mask.sum()),
                              "route_sha256": receipt["route_sha256"],"model_hashes":receipt["model_hashes"],

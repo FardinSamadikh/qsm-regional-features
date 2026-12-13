@@ -36,31 +36,13 @@ The table’s diamagnetic column uses the model’s nonnegative magnitude conven
 
 ## Reproduce the region measurements
 
-Use the consensus archive’s first-echo magnitude series and published FANSI branch brain mask from the [scanner example](../../scanner/README.md). First produce the `run/acquired-network/` inference directory using the [acquired-source guide](../README.md). Set `GRE` below to the extracted archive directory shown. Run from the repository root.
+Run the following command at the repository root. It obtains the public acquisition, prepares the first GRE echo and runs subject-specific robust segmentation, cortical parcellation, automated QC and both regional analyses locally.
 
 ```sh
-REGIONS=walkthrough/scanner-network/regions
-GRE=QSM_Consensus_Paper_Example_Data_Result_Code/derivatives/SEPIA/SIEMENS/Monopolar/GRE
-MAG="$GRE/sub-001_ses-SIEMENS_acq-Monopolar_part-mag_GRE.nii.gz"
-BRAIN="$GRE/Pipeline_FANSI/sub-001_ses-SIEMENS_acq-Monopolar_mask_brain.nii.gz"
-python -m pip install nibabel numpy scipy matplotlib
-python "$REGIONS/anatomical_regions.py" measure --magnitude "$MAG" --brain "$BRAIN" \
-  --segmentation "$REGIONS/deep-gray-labels.nii.gz" --network run/acquired-network \
-  --output run/regional-check
+python3 run_example.py
 ```
 
-To regenerate the segmentation itself, configure a FreeSurfer environment providing `mri_synthseg` with the v2.0 robust and QC models. The command below extracts the first echo, zeros all voxels outside the archived brain mask, runs the model on the entire brain, then keeps the eight anatomical labels for analysis. The figure-generation Python environment and FreeSurfer’s runtime may be separate.
-
-```sh
-mkdir -p run/segmentation
-python "$REGIONS/anatomical_regions.py" prepare --magnitude "$MAG" --brain "$BRAIN" \
-  --output run/segmentation/early_brain.nii.gz
-mri_synthseg --i run/segmentation/early_brain.nii.gz --o run/segmentation/synthseg.nii.gz \
-  --robust --cpu --threads 4 --noaddctab --qc run/segmentation/synthqc.csv
-python "$REGIONS/anatomical_regions.py" measure --magnitude "$MAG" --brain "$BRAIN" \
-  --segmentation run/segmentation/synthseg.nii.gz --qc run/segmentation/synthqc.csv \
-  --network run/acquired-network --output run/regional-rebuilt
-```
+Open `run/example/regions/deep-gray/anatomical-regions.png`, `regional-source-maps.png` and `anatomical-regions.csv` in the same folder. The full label image and its QC CSV are in `run/example/regions/`. [Complete workflow, including own-scan inputs](../../../README.md#run-the-acquired-scan-in-one-command)
 
 The published run used FreeSurfer’s official script at commit `621781f8fcc9e2d4a3cd07efbebc67358d2576e3`, TensorFlow-macos 2.15.0, Keras 2.15.0, NumPy 1.26.4, NiBabel 5.2.1, SciPy 1.13.1 and Surfa 0.6.3 for inference. SHA-256 for `synthseg_robust_2.0.h5` was `7bc30bf5c3d204f20c4a6cb5a283aedbcab6af1de927cda783f59b67d19cb01c`, and for `synthseg_qc_2.0.h5` was `fb92e37daa0842bdd8a03bc06a3b36b0d38810e31c714659cedd09119c0abfb7`. The model files are distributed by FreeSurfer. [Pinned inference script](https://github.com/freesurfer/freesurfer/blob/621781f8fcc9e2d4a3cd07efbebc67358d2576e3/mri_synthseg/mri_synthseg) · [Official usage guide](https://surfer.nmr.mgh.harvard.edu/fswiki/SynthSeg)
 

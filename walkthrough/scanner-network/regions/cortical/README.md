@@ -26,26 +26,13 @@ SynthSeg used the magnitude image alone to place these parcels. This GRE has sub
 
 ## Reproduce the parcellation and measurements
 
-From the repository root, obtain the public QSM example and run the acquired-data workflow to create `run/acquired-network`. Use a FreeSurfer installation supporting SynthSeg’s `--robust --parc --qc` options with its matching parcellation, robust and QC models. The pinned parcellation weight `synthseg_parc_2.0.h5` has SHA-256 `83bb1de76fb6f173c6dacacd433f81209fc6abb1dbc179a930ec06ecabbeb684`. The example used a CPU with four threads. [Official SynthSeg usage](https://surfer.nmr.mgh.harvard.edu/fswiki/SynthSeg) · [Pinned FreeSurfer implementation](https://github.com/freesurfer/freesurfer/blob/621781f8fcc9e2d4a3cd07efbebc67358d2576e3/mri_synthseg/mri_synthseg) · [Matching lookup table](https://github.com/freesurfer/freesurfer/blob/621781f8fcc9e2d4a3cd07efbebc67358d2576e3/distribution/FreeSurferColorLUT.txt)
+Run the example from the repository root.
 
 ```sh
-REGIONS=walkthrough/scanner-network/regions
-GRE=QSM_Consensus_Paper_Example_Data_Result_Code/derivatives/SEPIA/SIEMENS/Monopolar/GRE
-MAG="$GRE/sub-001_ses-SIEMENS_acq-Monopolar_part-mag_GRE.nii.gz"
-BRAIN="$GRE/Pipeline_FANSI/sub-001_ses-SIEMENS_acq-Monopolar_mask_brain.nii.gz"
-LUT="$FREESURFER_HOME/FreeSurferColorLUT.txt"
-mkdir -p run/cortical-seg
-python -m pip install numpy scipy nibabel matplotlib
-python "$REGIONS/anatomical_regions.py" prepare --magnitude "$MAG" --brain "$BRAIN" \
-  --output run/cortical-seg/echo1.nii.gz
-mri_synthseg --i run/cortical-seg/echo1.nii.gz --o run/cortical-seg/parc.nii.gz \
-  --robust --parc --cpu --threads 4 --noaddctab --qc run/cortical-seg/qc.csv
-python "$REGIONS/cortical/measure.py" --magnitude "$MAG" --brain "$BRAIN" \
-  --parcellation run/cortical-seg/parc.nii.gz --lut "$LUT" --qc run/cortical-seg/qc.csv \
-  --network run/acquired-network --output run/cortical-results
+python3 run_example.py
 ```
 
-To regenerate the image and tables directly from the distributed derivative, pass `$REGIONS/cortical/selected-cortical-labels.nii.gz` as `--parcellation` to the last command and omit `--qc` if a fresh QC CSV is unavailable. The script checks registration, all 40 IDs, hemisphere order, valid support, source signs, and the voxel-wise signed difference. [Measurement script](measure.py)
+Open `run/example/regions/cortical/cortical-groups.png`, `parcel-coverage.csv` and `group-coverage.csv` in that folder. The launcher generates cortical labels from the actual first GRE echo, verifies the official label lookup and exports the selected 40 parcels. The measurement script checks registration, IDs, hemisphere order, valid support, source signs and the voxelwise signed difference. [One-command workflow and own-scan inputs](../../../../README.md#run-the-acquired-scan-in-one-command) · [Measurement script](measure.py) · [Official SynthSeg usage](https://surfer.nmr.mgh.harvard.edu/fswiki/SynthSeg)
 
 ## Credit
 

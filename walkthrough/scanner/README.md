@@ -23,6 +23,8 @@ The authors’ `sepia_config230403160549925.m` identifies SEPIA v1.2.2.4. Its FA
 
 ## Reproduce these displays
 
+From the repository root, `python3 run_example.py` generates both displays along with the automated cortical/deep-gray masks, source figures and regional tables. The standalone instructions below describe the acquisition files and rendering stage. [Complete workflow](../../README.md#run-the-acquired-scan-in-one-command)
+
 From the repository root, download the **Data_Result_Code** archive from the cited Zenodo version. It is approximately 6.06 GB, with published MD5 `e816b677a32534ea328d5ef66518dc0b`. The script reads just eight members of the archive into a temporary directory. It also accepts an extracted archive directory or a single directory containing those eight exact basenames.
 
 ```sh

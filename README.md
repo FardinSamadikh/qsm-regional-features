@@ -4,6 +4,38 @@ This research workflow measures bulk susceptibility and its paramagnetic and dia
 
 In my Alzheimer’s disease imaging research, I use regional susceptibility measurements to study their relationship with cognitive change. [Research project and methods guide](https://fardinsamadikh.github.io/assets/research-code/qsm-regional-features/)
 
+## Run the acquired scan in one command
+
+Run the example from a checkout of this repository.
+
+```sh
+python3 run_example.py
+```
+
+The first run downloads eight verified members of the public Siemens GRE release (about 137 MB), the pinned SynthSeg code, its robust, cortical and QC models (about 318 MB), and the Python packages. It creates isolated Python environments and runs segmentation locally on CPU. Allow several GB of disk space for the software, cache and outputs. Python 3.9 or newer with pip and venv is required. The installer uses a prebuilt Surfa package on supported platforms if local compilation fails. Verified assets and segmentations can be reused from `.example-cache/`. Use `--cache` to choose the cache location. The PVS and QSM launchers can share a cache for the common segmentation runtime and weights. Use `--source` for an existing consensus ZIP or extracted acquisition. [Source data](https://doi.org/10.5281/zenodo.7795492) · [SynthSeg segmentation and QC](https://doi.org/10.1073/pnas.2216399120) · [Pinned FreeSurfer implementation](https://github.com/freesurfer/freesurfer/blob/621781f8fcc9e2d4a3cd07efbebc67358d2576e3/mri_synthseg/mri_synthseg)
+
+The command extracts the measured first echo, segments the anatomy, fits R₂* from five echoes, checks field polarity, aligns the native anatomical labels and calculates the regional features. The public authors supplied the local field, FANSI bulk reconstruction and their brain/inversion masks. The default example uses four checksum-verified source estimates from this project’s prior χ-sepnet inference on the same 64-slice volume. For fresh inference, obtain the authors’ matching three ONNX models and normalization file, then run `python3 run_example.py --models /path/to/model-files`. The launcher checks the model hashes and downloads the pinned QSM-CI route. [Available source estimates and provenance](walkthrough/scanner-network/predictions/README.md) · [Model access](https://github.com/SNU-LIST/chi-separation) · [QSM-CI route](https://github.com/QSMxT/QSM-CI/tree/d43555925c8e957717e0cfdeaa81a5ac4dca4735/algorithms/chisepnet)
+
+| Result under `run/example/` | What to inspect |
+| --- | --- |
+| `scanner/echoes.png`, `scanner/reconstruction.png`, `sources/acquired-sources.png` | Measured echoes, published bulk QSM, R₂* and source estimates |
+| `regions/cortical/cortical-groups.png`, `regions/deep-gray/anatomical-regions.png` | Automatically generated native regional boundaries over the first magnitude echo |
+| `regions/native-labels.nii.gz`, `regions/synthseg.nii.gz.qc.csv` | Full parcellation in the measurement grid and automated tissue QC |
+| `features/regional.csv`, `features/qc.json` | Five susceptibility measures per region, matched voxel counts and coverage |
+| `network/run.json`, `result-files.json` | Preparation and inference provenance, result checksums and processing mode |
+
+### Measure your own scan
+
+Supply a 3-D anatomical MRI and co-registered bulk, paramagnetic and diamagnetic magnitude maps in ppm. The launcher derives the cortical and deep-gray masks from your structural image. The coverage image below is the binary intersection of valid bulk and source-estimation coverage from your reconstruction. It defines where the susceptibility values were measured. Anatomical regions are generated independently.
+
+```sh
+python3 run_example.py --anatomy T1w.nii.gz --qsm bulk.nii.gz --para para.nii.gz \
+  --dia dia_magnitude.nii.gz --support valid_coverage.nii.gz \
+  --reference "Mean brain susceptibility subtracted during reconstruction" --output run/my-study
+```
+
+Set the reference description to match your acquisition. If every finite value inside the segmented anatomy is a valid measurement, you may use `--assume-finite-support` in place of `--support`. This includes finite zeros. An acquisition with zero-filled missing coverage needs an explicit coverage image. Inspect `regions/regional-overlay.png` and the per-region coverage columns before comparing measurements. The launcher checks dimensions, physical geometry, input units declared by the interface, finite values and source sign conventions. Automatic anatomical resampling uses nearest-neighbor labels. Supply maps already aligned with the 3-D anatomy.
+
 ## Follow one scan from echoes to regional measurements
 
 [![Measured magnitude and wrapped phase at the first and fifth echoes of a public 3 T Siemens GRE brain scan. Open the acquisition and FANSI reconstruction guide.](walkthrough/scanner/echoes.png)](walkthrough/scanner/README.md)
