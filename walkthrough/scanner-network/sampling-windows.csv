@@ -1,0 +1,3 @@
+window,center_x_native,center_y_native,z_native,radius_voxels,nominal_voxels_2d,eligible_voxels_2d,coverage_pct,mean_para_ppb,mean_dia_magnitude_ppb,mean_net_ppb
+W1,62,116,68,9,253,253,100.0,28.06614161737764,40.46234622940038,-12.396204748684209
+W2,110,116,68,9,253,253,100.0,39.993858846040666,32.07206925222643,7.921789536296792

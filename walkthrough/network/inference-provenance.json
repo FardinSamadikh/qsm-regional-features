@@ -1,0 +1,26 @@
+{
+  "method": "chi-sepnet-R2star",
+  "Dr_Hz_per_ppm": 114,
+  "measured_input": "R2star (per second)",
+  "R2prime": "estimated by R2PRIMEnet",
+  "center_frequency_hz": 127732440.0,
+  "b0_dir_native": [
+    0.0,
+    0.0,
+    1.0
+  ],
+  "susceptibility_unit": "ppm",
+  "dia_storage": "nonnegative magnitude",
+  "route_sha256": "ee244927ac0f7e723d1fc1cbd85543f220316c8ac7a27c8d0a3439642450dbcc",
+  "model_hashes": {
+    "240904_QSMnet.onnx": "de2f2c23d0374e92500ac9916b16de9e519ddc3971450a214af38cde7079b9ec",
+    "240531_R2PRIMEnet.onnx": "0c5b48254adbbe77e00f8862dbb32373e5b951c19d1392f01f451b66ffa143de",
+    "240904_xsepnet.onnx": "4f2343649cf36b4c9b371fc732da600720060bf2e76ed845578f16fe3411b3f2",
+    "xsepnet_train_patch_norm_factor_inplane_largedegree_romeo_arlo.mat": "0a4ea04bbc55008ff89e2b5c9f9bab4f087d6e413bc2dd89d45bfc7616818ad9"
+  },
+  "input_hashes": {
+    "localfield": "70f077000281eb6c45a9c880dc9132ba50ff6707b477c826f25fc0153d38d975",
+    "r2star": "6086a4457aec760c7fd2570181b53bedd5ea05885e8449cb855d7f0fa4bafec8",
+    "mask": "dd86487887aa23b4b5c55bb78ec7637e5932f6cee9891e5993e320cdf9f5256f"
+  }
+}

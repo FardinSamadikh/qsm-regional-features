@@ -1,0 +1,110 @@
+{
+  "field_strength_T": 3,
+  "center_hz": 127732440.0,
+  "echo_times_ms": [
+    4.0,
+    8.0,
+    12.0,
+    16.0,
+    20.0,
+    24.0,
+    28.0
+  ],
+  "R2_baseline_per_s": 16.0,
+  "relaxometric_coefficient_per_s_per_ppm": 114.0,
+  "tikhonov_lambda": 0.08,
+  "tissue_voxels": 175679,
+  "shared_voxels": 144959,
+  "tissue_rmse": {
+    "total_frequency_Hz": 0.02416290398023609,
+    "local_frequency_Hz": 0.039115008050211834,
+    "R2star_per_s": 0.15198163184647784,
+    "qsm_ppb": 4.83374720605375,
+    "paramagnetic_ppb": 2.5046605848691943,
+    "dia_magnitude_ppb": 2.508181793787471
+  },
+  "insert_B_center": {
+    "total_hz": 27.77808993533978,
+    "R2star_per_s": 33.70357783777377
+  },
+  "regional_means": {
+    "A": {
+      "para": {
+        "full_ppb": 115.00000000000001,
+        "shared_ppb": 115.00000000000001
+      },
+      "dia": {
+        "full_ppb": 18.999999999999996,
+        "shared_ppb": 18.999999999999996
+      },
+      "net": {
+        "full_ppb": 96.0,
+        "shared_ppb": 96.0
+      },
+      "para_fit": {
+        "full_ppb": 105.3798397653387,
+        "shared_ppb": 105.3798397653387
+      },
+      "dia_fit": {
+        "full_ppb": 28.633674597034513,
+        "shared_ppb": 28.633674597034513
+      },
+      "qsm": {
+        "full_ppb": 76.7461651683042,
+        "shared_ppb": 76.7461651683042
+      }
+    },
+    "B": {
+      "para": {
+        "full_ppb": 78.0,
+        "shared_ppb": 70.40344622697565
+      },
+      "dia": {
+        "full_ppb": 76.0,
+        "shared_ppb": 68.40344622697565
+      },
+      "net": {
+        "full_ppb": 2.0000000000000013,
+        "shared_ppb": 2.000000000000001
+      },
+      "para_fit": {
+        "full_ppb": 77.78249712832303,
+        "shared_ppb": 70.16307270333976
+      },
+      "dia_fit": {
+        "full_ppb": 76.26220651481604,
+        "shared_ppb": 68.68946819484549
+      },
+      "qsm": {
+        "full_ppb": 1.5202906135069865,
+        "shared_ppb": 1.4736045084942861
+      }
+    },
+    "C": {
+      "para": {
+        "full_ppb": 23.0,
+        "shared_ppb": 23.0
+      },
+      "dia": {
+        "full_ppb": 84.0,
+        "shared_ppb": 84.0
+      },
+      "net": {
+        "full_ppb": -61.0,
+        "shared_ppb": -61.0
+      },
+      "para_fit": {
+        "full_ppb": 29.618605838462365,
+        "shared_ppb": 29.618605838462365
+      },
+      "dia_fit": {
+        "full_ppb": 77.37554893298223,
+        "shared_ppb": 77.37554893298223
+      },
+      "qsm": {
+        "full_ppb": -47.75694309451986,
+        "shared_ppb": -47.75694309451986
+      }
+    }
+  }
+}

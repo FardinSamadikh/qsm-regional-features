@@ -1,0 +1,20 @@
+{
+  "brain_voxels": 175679,
+  "shared_voxels": 144959,
+  "voxel_volume_mm3": 1.0,
+  "conventional_qsm_reference": "Mean Tikhonov estimate in neutral bath at x < -36, y < -26, |z| < 12 mm.",
+  "dia_input": "magnitude",
+  "net_equation": "para - dia_magnitude",
+  "units": "ppm",
+  "spatial_qc": "Same voxel grid checked. Anatomical alignment requires visual review.",
+  "input_sha256": {
+    "atlas": "4be0acef474913bfe29c78f9e6876686fb695c1822b125665cfad795f84f7b21",
+    "brain": "dd86487887aa23b4b5c55bb78ec7637e5932f6cee9891e5993e320cdf9f5256f",
+    "qsm_support": "0b2847d94884f59f0f7799a28f41f3c64f81175263a12ccfd1157347b601668a",
+    "separation_support": "97941ab7f92e1553287b21633c852fd437e9c4a416d539bca4a8020f8c1846fd",
+    "qsm": "e4a40821c2cbc68bda6dc09e768b815b1196e002e603cc7b50e8f8a07815634f",
+    "para": "5ed8560b56eb9043cd511cd1bde06ecb8e475d180a9c63c8ecbf759665b535ba",
+    "dia_magnitude": "d75cc9b4d66e93b77ab42435b52086013177012f88f8d36e904bbd074bd688b8"
+  },
+  "manifest_sha256": "51545a59db209b7345f59392ebc3f9c0302979cfdf4e09de6f87cc9d3a0fb718"
+}

@@ -4,6 +4,14 @@ This research workflow measures bulk susceptibility and its paramagnetic and dia
 
 In my Alzheimer’s disease imaging research, I use regional susceptibility measurements to study their relationship with cognitive change. [Research project and methods guide](https://fardinsamadikh.github.io/assets/research-code/qsm-regional-features/)
 
+## Follow one scan from echoes to regional measurements
+
+[![Measured magnitude and wrapped phase at the first and fifth echoes of a public 3 T Siemens GRE brain scan. Open the acquisition and FANSI reconstruction guide.](walkthrough/scanner/echoes.png)](walkthrough/scanner/README.md)
+
+The same public acquisition appears in the measured-echo panels, the published FANSI reconstruction and an independent χ-sepnet run with geometric sampling windows on the central slice. The synthetic tutorial follows known sources through each mathematical step and quantifies reconstruction error. [Acquired echoes and FANSI reconstruction](walkthrough/scanner/README.md) · [χ-sepnet on the acquired scan](walkthrough/scanner-network/README.md) · [Measured windows](walkthrough/scanner-network/README.md#measure-two-native-slice-windows) · [Context-sensitivity QC maps](walkthrough/scanner-network/README.md#check-sensitivity-to-through-plane-context) · [Five-stage synthetic walkthrough](walkthrough/README.md) · [χ-sepnet on the phantom](walkthrough/network/README.md)
+
+Acquired images adapted from the v0.2.1 consensus example dataset by Kwok-Shing Chan, José P. Marques, Pascal Spincemaille and Yi Wang. [Dataset](https://doi.org/10.5281/zenodo.7795492) · [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/)
+
 ## When opposing susceptibility sources cancel
 
 ![Four maps of a synthetic three-insert phantom show paramagnetic susceptibility, diamagnetic magnitude, their difference, and conventional QSM with a minus 12 ppb reference offset. Insert B has a net susceptibility of plus 2 ppb, which becomes minus 10 ppb after referencing.](showcase/synthetic-susceptibility.png)

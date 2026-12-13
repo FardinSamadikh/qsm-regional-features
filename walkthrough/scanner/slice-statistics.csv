@@ -1,0 +1,6 @@
+image,slice_z_zero_based,mask,voxels,unit,p02,median,p98
+magnitude_echo_1,68,brain,19478,a.u.,85,330,681
+magnitude_echo_5,68,brain,19478,a.u.,33,213,442.46
+total_field,68,brain,19478,Hz,-29.6244,-0.646003,78.7069
+local_field,68,QSM,18288,Hz,-2.93728,-0.147837,3.0317
+FANSI_QSM,68,QSM,18288,ppm,-0.0583852,-0.000904363,0.0813884
