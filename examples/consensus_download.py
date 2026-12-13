@@ -1,5 +1,6 @@
 """Fetch only the eight verified members of the versioned Zenodo consensus ZIP."""
 import hashlib
+from http.client import HTTPException
 import json
 import os
 from concurrent.futures import ThreadPoolExecutor
@@ -47,7 +48,7 @@ def fetch(url, limit, span=None):
                 if len(data) > limit or (span and len(data) != limit):
                     raise OSError(f"Incomplete or oversized response from {url}")
                 return data
-        except (URLError, OSError) as error:
+        except (HTTPException, URLError, OSError) as error:
             if attempt == 3:
                 raise RuntimeError(f"Download failed: {url}. Retry this command to resume.") from error
             time.sleep(2 ** attempt)
