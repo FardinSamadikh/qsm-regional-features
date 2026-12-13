@@ -4,6 +4,21 @@ This research workflow measures bulk susceptibility and its paramagnetic and dia
 
 In my Alzheimer’s disease imaging research, I use regional susceptibility measurements to study their relationship with cognitive change. [Research project and methods guide](https://fardinsamadikh.github.io/assets/research-code/qsm-regional-features/)
 
+## When opposing susceptibility sources cancel
+
+![Four maps of a synthetic three-insert phantom show paramagnetic susceptibility, diamagnetic magnitude, their difference, and conventional QSM with a minus 12 ppb reference offset. Insert B has a net susceptibility of plus 2 ppb, which becomes minus 10 ppb after referencing.](showcase/synthetic-susceptibility.png)
+
+In insert B, mean paramagnetic susceptibility is 54.9 ppb and diamagnetic magnitude is 52.9 ppb. Their difference is **+2.0 ppb**. Applying the example's −12 ppb reference offset gives **−10.0 ppb** on the conventional map. Insert C has a larger diamagnetic contribution and a net of **−35.0 ppb**. These means use the voxels inside both support masks, including 6,043 of 7,160 voxels in insert B (84.4%). The inputs are generated from analytic shapes. The example runs the regional extractor and uses no external reconstruction or separation solver.
+
+Reproduce the figure from the repository root with the base requirements and Matplotlib:
+
+```sh
+python -m pip install -r requirements.txt "matplotlib>=3.7,<4"
+python examples/plot_susceptibility.py --output-dir showcase
+```
+
+The regional CSV preserves full-precision measurements in ppm. The figure converts them to ppb using 1 ppm = 1,000 ppb. [Download the regional CSV](showcase/regional.csv) · [Figure script](examples/plot_susceptibility.py)
+
 ## Run the synthetic example
 
 ```sh
